@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine learning laboratoriyasi</title>
+<meta name="description" content="Three hands-on experiments that teach how machine learning actually works. Uzbek and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Design plan: warm paper lab notebook. Ink text, burnt-orange accent, blue/red for the two classes.
+   Serif display headings, Inter body, mono for every number the learner should watch. */
+:root{--bg:#f6f2ea;--panel:#fffdf8;--ink:#1b1917;--ink2:#5c554c;--line:#e2dacb;--accent:#c2410c;--blue:#2563eb;--red:#dc2626;--good:#15803d}
+@media (prefers-color-scheme:dark){:root{--bg:#16140f;--panel:#1f1c16;--ink:#f2ece0;--ink2:#a79d8d;--line:#332e25;--accent:#fb923c;--blue:#60a5fa;--red:#f87171;--good:#4ade80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 72px}
+h1,h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.15;margin:0}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.topbar{display:flex;justify-content:flex-end;margin-bottom:18px}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.lang button{font:inherit;font-size:13px;font-weight:500;font-family:'JetBrains Mono',monospace;padding:6px 13px;border:0;background:var(--panel);color:var(--ink2);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.hero{border-bottom:1px solid var(--line);padding-bottom:28px;margin-bottom:12px}
+.hero h1{font-size:clamp(34px,6vw,52px)}
+.hero p{color:var(--ink2);max-width:54ch;margin:14px 0 0}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:14px}
+</style>
+<div class="topbar">
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" id="lang-uz" aria-pressed="true">UZ</button>
+    <button type="button" id="lang-en" aria-pressed="false">EN</button>
+  </div>
+</div>
+<header class="hero">
+  <div class="kicker mono" data-i18n="hero.kicker">Qo'lda o'qitish · 3 ta mashq</div>
+  <h1 data-i18n="hero.h1">Machine learning<br><em>laboratoriyasi</em></h1>
+  <p data-i18n="hero.p">Hech narsa o'qimasdan boshlanmaydi.</p>
+</header>
+
+<style>
+.lab{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:36px}
+.lab-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:600;font-family:'JetBrains Mono',monospace;margin-right:10px;vertical-align:3px}
+.lab h2{font-size:clamp(24px,4vw,32px);display:inline}
+.lab > p.intro{color:var(--ink2);margin:14px 0 20px;max-width:60ch}
+.stage{display:grid;grid-template-columns:1fr 212px;gap:18px;align-items:start}
+@media (max-width:680px){.stage{grid-template-columns:1fr}}
+canvas{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);touch-action:none;cursor:crosshair}
+.side{display:flex;flex-direction:column;gap:10px}
+.btn{font:inherit;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1;text-align:center;padding:9px 6px}
+.readout{border-top:1px solid var(--line);padding-top:12px;margin-top:4px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2}
+.readout div{display:flex;justify-content:space-between;gap:10px}
+.readout span:first-child{color:var(--ink2)}
+.note{margin-top:18px;padding:14px 16px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:0 8px 8px 0;font-size:15px}
+.note b{color:var(--accent)}
+.hint{font-size:13px;color:var(--ink2);margin-top:10px}
+</style>
+
+<section class="lab">
+  <div><span class="lab-num mono">1</span><h2 data-i18n="lab1.title">Chiziq topish</h2></div>
+  <p class="intro" data-i18n="lab1.intro"></p>
+  <div class="stage">
+    <div>
+      <canvas id="c1" height="300"></canvas>
+      <div class="hint" data-i18n="lab1.hint"></div>
+    </div>
+    <div class="side">
+      <button class="btn primary" id="b1train"></button>
+      <div class="row">
+        <button class="btn" id="b1sample" data-i18n="btn.sample"></button>
+        <button class="btn" id="b1clear" data-i18n="btn.clear"></button>
+      </div>
+      <div class="readout">
+        <div><span data-i18n="r.step"></span><span id="r1step">0</span></div>
+        <div><span data-i18n="r.slope"></span><span id="r1w">0.00</span></div>
+        <div><span data-i18n="r.offset"></span><span id="r1b">0.00</span></div>
+        <div><span data-i18n="r.loss"></span><span id="r1loss">—</span></div>
+      </div>
+      <canvas id="c1loss" height="80" style="cursor:default"></canvas>
+      <div class="hint" style="margin-top:0" data-i18n="lab1.losscap"></div>
+    </div>
+  </div>
+  <div class="note" data-i18n="lab1.note"></div>
+</section>
+
+<section class="lab">
+  <div><span class="lab-num mono">2</span><h2 data-i18n="lab2.title">Ikki sinfni ajratish</h2></div>
+  <p class="intro" data-i18n="lab2.intro"></p>
+  <div class="stage">
+    <div>
+      <canvas id="c2" height="340"></canvas>
+      <div class="hint" data-i18n="lab2.hint"></div>
+    </div>
+    <div class="side">
+      <div class="row">
+        <button class="btn on" id="b2blue" style="color:var(--blue)" data-i18n="btn.blue"></button>
+        <button class="btn" id="b2red" style="color:var(--red)" data-i18n="btn.red"></button>
+      </div>
+      <div class="row">
+        <button class="btn on" id="b2lin" data-i18n="btn.linear"></button>
+        <button class="btn" id="b2nn" data-i18n="btn.neural"></button>
+      </div>
+      <button class="btn primary" id="b2train"></button>
+      <div class="row">
+        <button class="btn" id="b2two" data-i18n="btn.blobs"></button>
+        <button class="btn" id="b2circ" data-i18n="btn.circle"></button>
+      </div>
+      <div class="row">
+        <button class="btn" id="b2xor">XOR</button>
+        <button class="btn" id="b2clear" data-i18n="btn.clear"></button>
+      </div>
+      <div class="readout">
+        <div><span data-i18n="r.model"></span><span id="r2model">—</span></div>
+        <div><span data-i18n="r.step"></span><span id="r2step">0</span></div>
+        <div><span data-i18n="r.correct"></span><span id="r2acc">—</span></div>
+        <div><span data-i18n="r.loss"></span><span id="r2loss">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="note" data-i18n="lab2.note"></div>
+</section>
+
+<section class="lab">
+  <div><span class="lab-num mono">3</span><h2 data-i18n="lab3.title">Yodlab olish muammosi</h2></div>
+  <p class="intro" data-i18n="lab3.intro"></p>
+  <div class="stage">
+    <div>
+      <canvas id="c3" height="300" style="cursor:default"></canvas>
+      <div class="hint" data-i18n="lab3.hint"></div>
+    </div>
+    <div class="side">
+      <label style="font-size:13px;color:var(--ink2)" for="s3"><span data-i18n="lab3.complexity"></span> <b class="mono" id="r3deg" style="color:var(--accent)">3</b></label>
+      <input type="range" id="s3" min="1" max="12" value="3" step="1" style="width:100%;accent-color:var(--accent)">
+      <button class="btn" id="b3new" data-i18n="btn.newdata"></button>
+      <div class="readout">
+        <div><span data-i18n="r.trainerr"></span><span id="r3tr" style="color:var(--good)">—</span></div>
+        <div><span data-i18n="r.testerr"></span><span id="r3te" style="color:var(--red)">—</span></div>
+        <div><span data-i18n="r.status"></span><span id="r3verdict">—</span></div>
+      </div>
+      <canvas id="c3err" height="110" style="cursor:default"></canvas>
+      <div class="hint" style="margin-top:0" data-i18n="lab3.errcap"></div>
+    </div>
+  </div>
+  <div class="note" data-i18n="lab3.note"></div>
+</section>
+
+<style>
+.outro{margin-top:44px;border-top:1px solid var(--line);padding-top:28px}
+.outro h2{font-size:26px}
+.outro ol{padding-left:22px;color:var(--ink2)}
+.outro li{margin:10px 0}
+.outro li b{color:var(--ink)}
+.outro code{font-family:'JetBrains Mono',monospace;font-size:13px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:2px 6px;border-radius:4px}
+.foot{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+<section class="outro">
+  <h2 data-i18n="outro.title"></h2>
+  <ol>
+    <li data-i18n="outro.1"></li>
+    <li data-i18n="outro.2"></li>
+    <li data-i18n="outro.3"></li>
+  </ol>
+  <p style="color:var(--ink2)" data-i18n="outro.p"></p>
+</section>
+<footer class="foot">
+  <span data-i18n="foot.made"></span>
+  <a href="https://github.com/isroilruzimurodov/machine-learning-lab" data-i18n="foot.src"></a>
+</footer>
+
+</div>
+
+<script>
+'use strict';
+
+/* ============== translations ============== */
+const I18N = {
+uz:{
+'page.title':"Machine learning laboratoriyasi",
+'hero.kicker':"Qo'lda o'qitish · 3 ta mashq",
+'hero.h1':"Machine learning<br><em>laboratoriyasi</em>",
+'hero.p':"Hech narsa o'qimasdan boshlanmaydi. Quyida uchta mashq bor: nuqtalarni o'zingiz qo'yasiz, «O'qit» bosasiz va model xatoni qanday kamaytirishini real vaqtda ko'rasiz. Har mashq ML'ning bitta asosiy g'oyasini ko'rsatadi.",
+'lab1.title':"Chiziq topish",
+'lab1.intro':"Eng sodda model. Nuqtalar berilgan — ulardan o'tadigan eng yaxshi chiziqni topish kerak. Siz chiziqni yozmaysiz: model tasodifiy chiziqdan boshlab, xatoni o'lchab, har qadamda ozgina tuzatadi.",
+'lab1.hint':"Canvas'ga bosib yangi nuqta qo'shing. Keyin «O'qit» bosing.",
+'lab1.losscap':"↑ xato grafigi",
+'lab1.note':"<b>G'oya:</b> model = ikki son (<span class=\"mono\">w</span> va <span class=\"mono\">b</span>). O'qitish = shu sonlarni xato kamayadigan tomonga surish. Qizil chiziqchalar — xato; model ularning umumiy uzunligini kamaytiradi. Xato grafigi pastga tushib, keyin tekislanadi — model o'rganib bo'ldi degani.",
+'lab2.title':"Ikki sinfni ajratish",
+'lab2.intro':"Endi qiziqrog'i. Qizil va ko'k nuqtalarni ajratish kerak. Chiziqli model faqat <em>to'g'ri chiziq</em> chizishi mumkin. Neyron tarmoq esa egri chegara yasay oladi. «Aylana» namunasini tanlab, ikkisini solishtiring — ML'da nima uchun neyron tarmoq kerakligi shu yerda ko'rinadi.",
+'lab2.hint':"Nuqta qo'shish uchun bosing. Qaysi sinf qo'shilishini o'ngdagi tugmalar belgilaydi.",
+'lab2.note':"<b>G'oya:</b> fon rangi — modelning ishonchi. To'q ko'k = «bu yer aniq ko'k». Oq chiziq — qaror chegarasi. Chiziqli model aylanada ~50% da qoladi (tanga tashlash bilan bir xil), neyron tarmoq 95%+ ga chiqadi. Chunki neyron tarmoq bir nechta to'g'ri chiziqni birlashtirib, egri shakl yasaydi.",
+'lab3.title':"Yodlab olish muammosi",
+'lab3.intro':"ML'dagi eng muhim tuzoq. Modelni kuchliroq qilsangiz, o'qitilgan ma'lumotda xato nolga tushadi — lekin <em>yangi</em> ma'lumotda yomonlashadi. Model naqsh topmay, shovqinni yodlab oladi. Slayderni suring va ikki xato qanday ajralib ketishini ko'ring.",
+'lab3.hint':"⬤ o'qitish nuqtalari (model shularni ko'rgan) · ◯ tekshirish nuqtalari (model ko'rmagan) · kulrang chiziq — haqiqiy qoida",
+'lab3.complexity':"model murakkabligi:",
+'lab3.errcap':"↑ yashil: o'qitish · qizil: tekshiruv",
+'lab3.note':"<b>G'oya:</b> 1–2 darajada model juda sodda — ikki xato ham baland (<em>underfitting</em>). 3–4 da ikkisi ham past — eng yaxshi joy. 8+ da o'qitish xatosi nolga tushadi, tekshiruv xatosi esa yuqoriga uchadi (<em>overfitting</em>). Amalda modelni har doim <strong>ko'rmagan</strong> ma'lumotda sinab ko'rish shuning uchun kerak.",
+'btn.train':"▶ O'qit",'btn.pause':"⏸ To'xtat",'btn.sample':"Namuna",'btn.clear':"Tozalash",
+'btn.blue':"● ko'k",'btn.red':"● qizil",'btn.linear':"chiziqli",'btn.neural':"neyron",
+'btn.blobs':"2 to'da",'btn.circle':"aylana",'btn.newdata':"Yangi ma'lumot",
+'r.step':"qadam",'r.slope':"qiyalik w",'r.offset':"siljish b",'r.loss':"xato",
+'r.model':"model",'r.correct':"to'g'ri",'r.trainerr':"o'qitishda xato",'r.testerr':"tekshiruvda xato",'r.status':"holat",
+'v.simple':"juda sodda",'v.good':"yaxshi",'v.memo':"yodlab oldi",
+'cv.addpoints':"nuqta qo'shish uchun bosing",'cv.pickpreset':"namuna tanlang yoki nuqta qo'ying",
+'outro.title':"Uchtasidan nima qoldi",
+'outro.1':"<b>Model — bu sonlar.</b> 1-mashqda ikkita son, neyron tarmoqda yuzlab, GPT'da yuz milliard. Boshqa farq yo'q.",
+'outro.2':"<b>O'qitish — xatoni kamaytirish.</b> Taxmin qil → xatoni o'lcha → sonlarni ozgina sur → qaytar. Har uch mashqda aynan shu ishladi.",
+'outro.3':"<b>Murakkablik bepul emas.</b> Kuchli model ko'proq narsani o'rganadi, lekin shovqinni ham yodlab oladi. Shuning uchun data miqdori va tekshirish to'plami model o'lchamidan muhimroq.",
+'outro.p':"Keyingi qadam uchun: shu uch mashqni Python'da <code>scikit-learn</code> bilan 20 qator kodda qayta yozsangiz, nazariya to'liq o'rniga tushadi.",
+'foot.made':"Isroil Ruzimurodov · MIT litsenziyasi",'foot.src':"Manba kodi GitHub'da →"
+},
+en:{
+'page.title':"Machine learning lab",
+'hero.kicker':"Hands-on · 3 experiments",
+'hero.h1':"The machine learning<br><em>lab</em>",
+'hero.p':"Nothing here starts with reading. Three experiments below: you place the points yourself, press Train, and watch the model shrink its error in real time. Each one carries a single core idea.",
+'lab1.title':"Finding the line",
+'lab1.intro':"The simplest model there is. You get a set of points and need the line that fits them best. You never write that line: the model starts from a random one, measures how wrong it is, and nudges itself a little on every step.",
+'lab1.hint':"Click the canvas to add a point, then press Train.",
+'lab1.losscap':"↑ error over time",
+'lab1.note':"<b>The idea:</b> the model is two numbers (<span class=\"mono\">w</span> and <span class=\"mono\">b</span>). Training means pushing those numbers in whichever direction shrinks the error. The red ticks are the error; the model shortens their total length. When the error curve drops and flattens, the model has finished learning.",
+'lab2.title':"Separating two classes",
+'lab2.intro':"This is where it gets interesting. Red and blue points need to be told apart. A linear model can only ever draw a <em>straight line</em>. A neural network can bend its boundary. Load the circle preset and compare the two — this is exactly why neural networks exist.",
+'lab2.hint':"Click to add a point. The buttons on the right choose which class you are placing.",
+'lab2.note':"<b>The idea:</b> the background shade is the model's confidence. Deep blue means \"certainly blue here\". The pale line is the decision boundary. On the circle the linear model stalls near 50% (no better than a coin flip) while the network passes 95%, because a network combines several straight lines into a curved shape.",
+'lab3.title':"The memorising problem",
+'lab3.intro':"The most important trap in ML. Make the model stronger and its error on the training data falls to zero — while its error on <em>new</em> data gets worse. Instead of finding the pattern, it memorises the noise. Drag the slider and watch the two errors come apart.",
+'lab3.hint':"⬤ training points (the model saw these) · ◯ test points (it never saw these) · grey line — the true rule",
+'lab3.complexity':"model complexity:",
+'lab3.errcap':"↑ green: training · red: unseen",
+'lab3.note':"<b>The idea:</b> at degree 1–2 the model is too simple and both errors stay high (<em>underfitting</em>). At 3–4 both are low — the sweet spot. Past 8 the training error hits zero while the test error flies up (<em>overfitting</em>). This is why a model is always judged on data it has <strong>never seen</strong>.",
+'btn.train':"▶ Train",'btn.pause':"⏸ Pause",'btn.sample':"Sample",'btn.clear':"Clear",
+'btn.blue':"● blue",'btn.red':"● red",'btn.linear':"linear",'btn.neural':"neural",
+'btn.blobs':"2 blobs",'btn.circle':"circle",'btn.newdata':"New data",
+'r.step':"step",'r.slope':"slope w",'r.offset':"offset b",'r.loss':"error",
+'r.model':"model",'r.correct':"correct",'r.trainerr':"error, training",'r.testerr':"error, unseen",'r.status':"status",
+'v.simple':"too simple",'v.good':"good",'v.memo':"memorised",
+'cv.addpoints':"click to add points",'cv.pickpreset':"pick a preset or add points",
+'outro.title':"What the three add up to",
+'outro.1':"<b>A model is just numbers.</b> Two of them in the first experiment, a few hundred in the network, a hundred billion in GPT. Nothing else changes.",
+'outro.2':"<b>Training is error reduction.</b> Guess → measure the error → nudge the numbers → repeat. All three experiments ran exactly this loop.",
+'outro.3':"<b>Capacity is not free.</b> A stronger model learns more, but it also memorises the noise. That is why the amount of data and a held-out test set matter more than model size.",
+'outro.p':"Next step: rewrite these three experiments in Python with <code>scikit-learn</code>, about 20 lines each, and the theory lands for good.",
+'foot.made':"Isroil Ruzimurodov · MIT licence",'foot.src':"Source on GitHub →"
+}};
+
+let LANG = 'uz';
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.uz[k] || k;
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.title = t('page.title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  document.getElementById('lang-uz').setAttribute('aria-pressed', LANG === 'uz');
+  document.getElementById('lang-en').setAttribute('aria-pressed', LANG === 'en');
+  window.dispatchEvent(new Event('langchange'));
+}
+function setLang(l){
+  LANG = l;
+  try { localStorage.setItem('mllab.lang', l); } catch (e) {}
+  applyLang();
+}
+document.getElementById('lang-uz').onclick = () => setLang('uz');
+document.getElementById('lang-en').onclick = () => setLang('en');
+try {
+  const saved = localStorage.getItem('mllab.lang');
+  if (saved === 'uz' || saved === 'en') LANG = saved;
+  else if (!/^uz/i.test(navigator.language || '')) LANG = 'en';
+} catch (e) {}
+
+/* ============== shared canvas helper ============== */
+const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
+function setup(canvas, draw){
+  const ctx = canvas.getContext('2d');
+  // read the intended CSS height ONCE: assigning canvas.height rewrites the attribute,
+  // so re-reading it each time would double the size on every resize at dpr > 1
+  const cssH = parseFloat(canvas.getAttribute('height')) || 300;
+  canvas.style.height = cssH + 'px';
+  function fit(){
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 2) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(cssH * dpr));
+    if (canvas.width !== w || canvas.height !== h){ canvas.width = w; canvas.height = h; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+  new ResizeObserver(fit).observe(canvas);
+  window.addEventListener('resize', fit);
+  queueMicrotask(fit);
+  return { ctx, W: () => canvas.getBoundingClientRect().width, H: () => cssH, fit };
+}
+function pointerPos(canvas, e){
+  const r = canvas.getBoundingClientRect();
+  return { px: e.clientX - r.left, py: e.clientY - r.top };
+}
+function placeholder(ctx, W, H, key){
+  ctx.fillStyle = css('--ink2'); ctx.font = '14px Inter, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(t(key), W/2, H/2); ctx.textAlign = 'start';
+}
+
+/* ============== LAB 1 : linear regression ============== */
+(function(){
+  const cv = document.getElementById('c1'), lv = document.getElementById('c1loss');
+  const PAD = 26;
+  let pts = [], w = 0, b = 0.5, step = 0, hist = [], running = false, raf = null;
+
+  const S = setup(cv, draw);
+  const L = setup(lv, drawLoss);
+
+  const toPx = p => ({ x: PAD + p.x * (S.W() - 2*PAD), y: S.H() - PAD - p.y * (S.H() - 2*PAD) });
+  const toData = (px, py) => ({ x: (px - PAD) / (S.W() - 2*PAD), y: (S.H() - PAD - py) / (S.H() - 2*PAD) });
+
+  function sample(){
+    pts = [];
+    for (let i = 0; i < 14; i++){
+      const x = 0.06 + 0.88 * (i / 13) + (Math.random() - .5) * 0.04;
+      const y = 0.18 + 0.62 * x + (Math.random() - .5) * 0.18;
+      pts.push({ x, y: Math.min(.97, Math.max(.03, y)) });
+    }
+    reset();
+  }
+  function reset(){ w = Math.random()*2 - 1; b = Math.random(); step = 0; hist = []; stop(); report(); draw(); drawLoss(); }
+  function loss(){
+    if (!pts.length) return 0;
+    let s = 0; for (const p of pts){ const d = w*p.x + b - p.y; s += d*d; }
+    return s / pts.length;
+  }
+  function trainStep(){
+    if (pts.length < 2) return;
+    let dw = 0, db = 0;
+    for (const p of pts){ const d = w*p.x + b - p.y; dw += 2*d*p.x; db += 2*d; }
+    dw /= pts.length; db /= pts.length;
+    const lr = 0.35;
+    w -= lr*dw; b -= lr*db; step++;
+    hist.push(loss()); if (hist.length > 400) hist.shift();
+  }
+  function report(){
+    document.getElementById('r1step').textContent = step;
+    document.getElementById('r1w').textContent = w.toFixed(3);
+    document.getElementById('r1b').textContent = b.toFixed(3);
+    document.getElementById('r1loss').textContent = pts.length > 1 ? loss().toFixed(5) : '—';
+    document.getElementById('b1train').textContent = running ? t('btn.pause') : t('btn.train');
+  }
+  function draw(){
+    const ctx = S.ctx, W = S.W(), H = S.H();
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++){
+      const y = PAD + i*(H-2*PAD)/4, x = PAD + i*(W-2*PAD)/4;
+      ctx.beginPath(); ctx.moveTo(PAD,y); ctx.lineTo(W-PAD,y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x,PAD); ctx.lineTo(x,H-PAD); ctx.stroke();
+    }
+    ctx.strokeStyle = css('--red'); ctx.globalAlpha = .35; ctx.lineWidth = 1;
+    for (const p of pts){
+      const a = toPx(p), c = toPx({ x: p.x, y: w*p.x + b });
+      ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(c.x,c.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const p0 = toPx({ x: 0, y: b }), p1 = toPx({ x: 1, y: w + b });
+    ctx.save(); ctx.beginPath(); ctx.rect(PAD-1,PAD-1,W-2*PAD+2,H-2*PAD+2); ctx.clip();
+    ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(p0.x,p0.y); ctx.lineTo(p1.x,p1.y); ctx.stroke();
+    ctx.restore();
+    for (const p of pts){
+      const a = toPx(p);
+      ctx.fillStyle = css('--ink'); ctx.beginPath(); ctx.arc(a.x,a.y,4.5,0,7); ctx.fill();
+      ctx.fillStyle = css('--panel'); ctx.beginPath(); ctx.arc(a.x,a.y,1.8,0,7); ctx.fill();
+    }
+    if (pts.length < 2) placeholder(ctx, W, H, 'cv.addpoints');
+  }
+  function drawLoss(){
+    const ctx = L.ctx, W = L.W(), H = L.H();
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle = css('--line'); ctx.strokeRect(.5,.5,W-1,H-1);
+    if (hist.length < 2) return;
+    const mx = Math.max(...hist) || 1;
+    ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2; ctx.beginPath();
+    hist.forEach((v,i) => {
+      const x = 4 + i/(hist.length-1)*(W-8), y = H-4 - (v/mx)*(H-10);
+      i ? ctx.lineTo(x,y) : ctx.moveTo(x,y);
+    });
+    ctx.stroke();
+  }
+  function loop(){
+    for (let i = 0; i < 3; i++) trainStep();
+    report(); draw(); drawLoss();
+    if (step > 1200 || (hist.length > 30 && Math.abs(hist[hist.length-1]-hist[hist.length-25]) < 1e-9)) return stop();
+    raf = requestAnimationFrame(loop);
+  }
+  function stop(){ running = false; cancelAnimationFrame(raf); document.getElementById('b1train').textContent = t('btn.train'); }
+
+  cv.addEventListener('pointerdown', e => {
+    const { px, py } = pointerPos(cv, e), d = toData(px, py);
+    if (d.x < -.05 || d.x > 1.05 || d.y < -.05 || d.y > 1.05) return;
+    pts.push({ x: Math.min(1,Math.max(0,d.x)), y: Math.min(1,Math.max(0,d.y)) });
+    hist = []; step = 0; report(); draw(); drawLoss();
+  });
+  document.getElementById('b1train').onclick = () => {
+    if (running) return stop();
+    if (pts.length < 2) return;
+    running = true; document.getElementById('b1train').textContent = t('btn.pause'); loop();
+  };
+  document.getElementById('b1sample').onclick = sample;
+  document.getElementById('b1clear').onclick = () => { pts = []; reset(); };
+  window.addEventListener('langchange', () => { report(); draw(); });
+  sample();
+})();
+
+/* ============== LAB 2 : classification, linear vs neural net ============== */
+(function(){
+  const cv = document.getElementById('c2');
+  let pts = [], klass = 0, kind = 'lin', step = 0, running = false, raf = null, model = null;
+  const S = setup(cv, draw);
+  const rnd = () => Math.random()*2 - 1;
+
+  const toPx = p => ({ x: (p.x+1)/2*S.W(), y: (1-p.y)/2*S.H() });
+  const toData = (px,py) => ({ x: px/S.W()*2 - 1, y: 1 - py/S.H()*2 });
+
+  function makeLinear(){
+    return {
+      p: [rnd()*.3, rnd()*.3, 0],
+      fwd(x,y){ return 1/(1+Math.exp(-(this.p[0]*x + this.p[1]*y + this.p[2]))); },
+      train(data, lr){
+        let g = [0,0,0];
+        for (const d of data){
+          const o = this.fwd(d.x,d.y), e = o - d.t;
+          g[0]+=e*d.x; g[1]+=e*d.y; g[2]+=e;
+        }
+        const n = data.length;
+        for (let i=0;i<3;i++) this.p[i] -= lr*g[i]/n;
+      }
+    };
+  }
+  function makeNN(){
+    const H1 = 10, H2 = 8;
+    const mat = (r,c,s) => Array.from({length:r},()=>Array.from({length:c},()=>rnd()*s));
+    const vec = r => new Array(r).fill(0);
+    return {
+      W1: mat(H1,2,1.2), b1: vec(H1),
+      W2: mat(H2,H1,0.9), b2: vec(H2),
+      W3: mat(1,H2,0.9), b3: vec(1),
+      _f(x,y){
+        const a1 = this.W1.map((row,i)=>Math.tanh(row[0]*x + row[1]*y + this.b1[i]));
+        const a2 = this.W2.map((row,i)=>Math.tanh(row.reduce((s,wv,j)=>s+wv*a1[j],0) + this.b2[i]));
+        const z3 = this.W3[0].reduce((s,wv,j)=>s+wv*a2[j],0) + this.b3[0];
+        return { a1, a2, o: 1/(1+Math.exp(-z3)) };
+      },
+      fwd(x,y){ return this._f(x,y).o; },
+      train(data, lr){
+        const H1 = this.W1.length, H2 = this.W2.length;
+        const gW1 = this.W1.map(r=>r.map(()=>0)), gb1 = new Array(H1).fill(0);
+        const gW2 = this.W2.map(r=>r.map(()=>0)), gb2 = new Array(H2).fill(0);
+        const gW3 = [this.W3[0].map(()=>0)], gb3 = [0];
+        for (const d of data){
+          const { a1, a2, o } = this._f(d.x, d.y);
+          const dz3 = o - d.t;
+          for (let j=0;j<H2;j++) gW3[0][j] += dz3*a2[j];
+          gb3[0] += dz3;
+          const dz2 = new Array(H2);
+          for (let i=0;i<H2;i++) dz2[i] = this.W3[0][i]*dz3*(1-a2[i]*a2[i]);
+          for (let i=0;i<H2;i++){ for (let j=0;j<H1;j++) gW2[i][j] += dz2[i]*a1[j]; gb2[i] += dz2[i]; }
+          const dz1 = new Array(H1).fill(0);
+          for (let j=0;j<H1;j++){
+            let s = 0; for (let i=0;i<H2;i++) s += this.W2[i][j]*dz2[i];
+            dz1[j] = s*(1-a1[j]*a1[j]);
+          }
+          for (let i=0;i<H1;i++){ gW1[i][0] += dz1[i]*d.x; gW1[i][1] += dz1[i]*d.y; gb1[i] += dz1[i]; }
+        }
+        const n = data.length, k = lr/n;
+        for (let i=0;i<H1;i++){ this.W1[i][0]-=k*gW1[i][0]; this.W1[i][1]-=k*gW1[i][1]; this.b1[i]-=k*gb1[i]; }
+        for (let i=0;i<H2;i++){ for (let j=0;j<H1;j++) this.W2[i][j]-=k*gW2[i][j]; this.b2[i]-=k*gb2[i]; }
+        for (let j=0;j<H2;j++) this.W3[0][j]-=k*gW3[0][j];
+        this.b3[0]-=k*gb3[0];
+      }
+    };
+  }
+  function build(){ model = kind === 'lin' ? makeLinear() : makeNN(); step = 0; }
+
+  function metrics(){
+    if (!pts.length || !model) return null;
+    let correct = 0, L = 0;
+    for (const d of pts){
+      const o = Math.min(1-1e-7, Math.max(1e-7, model.fwd(d.x,d.y)));
+      if ((o > .5 ? 1 : 0) === d.t) correct++;
+      L -= d.t*Math.log(o) + (1-d.t)*Math.log(1-o);
+    }
+    return { acc: correct/pts.length, loss: L/pts.length };
+  }
+  function report(){
+    const m = metrics();
+    document.getElementById('r2model').textContent = kind === 'lin' ? t('btn.linear') : t('btn.neural');
+    document.getElementById('r2step').textContent = step;
+    document.getElementById('r2acc').textContent = m ? (m.acc*100).toFixed(1)+'%' : '—';
+    document.getElementById('r2loss').textContent = m ? m.loss.toFixed(4) : '—';
+    document.getElementById('b2train').textContent = running ? t('btn.pause') : t('btn.train');
+    const el = document.getElementById('r2acc');
+    el.style.color = m ? (m.acc > .9 ? css('--good') : m.acc > .7 ? css('--accent') : css('--red')) : '';
+  }
+  function draw(){
+    const ctx = S.ctx, W = S.W(), H = S.H();
+    ctx.clearRect(0,0,W,H);
+    if (model && pts.length){
+      const N = 56, cw = W/N, ch = H/N;
+      const g = new Float32Array((N+1)*(N+1));
+      for (let i=0;i<=N;i++) for (let j=0;j<=N;j++){
+        const d = toData(i*cw, j*ch);
+        g[i*(N+1)+j] = model.fwd(d.x, d.y);
+      }
+      const at = (i,j) => g[i*(N+1)+j];
+      for (let i=0;i<N;i++) for (let j=0;j<N;j++){
+        const o = (at(i,j)+at(i+1,j)+at(i,j+1)+at(i+1,j+1))/4;
+        ctx.fillStyle = o > .5 ? css('--red') : css('--blue');
+        ctx.globalAlpha = .06 + .34*Math.abs(o-.5)*2;
+        ctx.fillRect(i*cw-.5, j*ch-.5, cw+1, ch+1);
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = css('--panel'); ctx.beginPath();
+      for (let i=0;i<N;i++) for (let j=0;j<N;j++){
+        const a = at(i,j)-.5, bx = at(i+1,j)-.5, by = at(i,j+1)-.5;
+        if (a*bx < 0){ const k = a/(a-bx); ctx.moveTo((i+k)*cw, j*ch); ctx.lineTo((i+k)*cw, j*ch+ch*0.02); }
+        if (a*by < 0){ const k = a/(a-by); ctx.moveTo(i*cw, (j+k)*ch); ctx.lineTo(i*cw+cw*0.02, (j+k)*ch); }
+      }
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+    }
+    for (const d of pts){
+      const a = toPx(d);
+      ctx.fillStyle = d.t ? css('--red') : css('--blue');
+      ctx.beginPath(); ctx.arc(a.x,a.y,5.5,0,7); ctx.fill();
+      ctx.strokeStyle = css('--panel'); ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    if (!pts.length) placeholder(ctx, W, H, 'cv.pickpreset');
+  }
+  function loop(){
+    const lr = kind === 'lin' ? 1.2 : 2.2, iters = kind === 'lin' ? 12 : 26;
+    for (let i=0;i<iters;i++){ model.train(pts, lr); step++; }
+    report(); draw();
+    if (step > 9000) return stop();
+    raf = requestAnimationFrame(loop);
+  }
+  function stop(){ running = false; cancelAnimationFrame(raf); document.getElementById('b2train').textContent = t('btn.train'); }
+
+  const gauss = () => { let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+  function preset(name){
+    pts = [];
+    if (name === 'two'){
+      for (let i=0;i<35;i++) pts.push({ x:-0.45+gauss()*.22, y:-0.35+gauss()*.22, t:0 });
+      for (let i=0;i<35;i++) pts.push({ x: 0.45+gauss()*.22, y: 0.35+gauss()*.22, t:1 });
+    } else if (name === 'circ'){
+      for (let i=0;i<45;i++){ const r=Math.random()*.38, a=Math.random()*7; pts.push({ x:r*Math.cos(a), y:r*Math.sin(a), t:0 }); }
+      for (let i=0;i<55;i++){ const r=.62+Math.random()*.3, a=Math.random()*7; pts.push({ x:r*Math.cos(a), y:r*Math.sin(a), t:1 }); }
+    } else if (name === 'xor'){
+      const q = [[-.5,-.5,0],[.5,.5,0],[-.5,.5,1],[.5,-.5,1]];
+      for (const [cx,cy,tt] of q) for (let i=0;i<22;i++) pts.push({ x:cx+gauss()*.17, y:cy+gauss()*.17, t:tt });
+    }
+    pts.forEach(p => { p.x = Math.min(.97,Math.max(-.97,p.x)); p.y = Math.min(.97,Math.max(-.97,p.y)); });
+    stop(); build(); report(); draw();
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    const { px, py } = pointerPos(cv, e), d = toData(px, py);
+    pts.push({ x:d.x, y:d.y, t:klass });
+    stop(); build(); report(); draw();
+  });
+  const tog = (onId, offId, fn) => {
+    document.getElementById(onId).onclick = () => {
+      document.getElementById(onId).classList.add('on');
+      document.getElementById(offId).classList.remove('on');
+      fn();
+    };
+  };
+  tog('b2blue','b2red', () => klass = 0);
+  tog('b2red','b2blue', () => klass = 1);
+  tog('b2lin','b2nn', () => { kind='lin'; stop(); build(); report(); draw(); });
+  tog('b2nn','b2lin', () => { kind='nn'; stop(); build(); report(); draw(); });
+  document.getElementById('b2train').onclick = () => {
+    if (running) return stop();
+    if (pts.length < 2) return;
+    running = true; document.getElementById('b2train').textContent = t('btn.pause'); loop();
+  };
+  document.getElementById('b2two').onclick = () => preset('two');
+  document.getElementById('b2circ').onclick = () => preset('circ');
+  document.getElementById('b2xor').onclick = () => preset('xor');
+  document.getElementById('b2clear').onclick = () => { pts=[]; stop(); build(); report(); draw(); };
+  window.addEventListener('langchange', () => { report(); draw(); });
+  build(); preset('two');
+})();
+
+/* ============== LAB 3 : overfitting ============== */
+(function(){
+  const cv = document.getElementById('c3'), ev = document.getElementById('c3err');
+  const PAD = 24;
+  let train = [], test = [], deg = 3, coef = [], curve = [];
+  const S = setup(cv, draw);
+  const E = setup(ev, drawErr);
+
+  const truth = x => Math.sin(2.4*x)*0.55;
+  const gauss = () => { let u=0,v=0; while(!u) u=Math.random(); while(!v) v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+  const toPx = p => ({ x: PAD + (p.x+1)/2*(S.W()-2*PAD), y: S.H()/2 - p.y*(S.H()/2-PAD) });
+
+  function gen(){
+    train = []; test = [];
+    for (let i=0;i<11;i++){ const x = -0.92 + 1.84*i/10; train.push({ x, y: truth(x) + gauss()*0.14 }); }
+    for (let i=0;i<40;i++){ const x = -1 + 2*Math.random(); test.push({ x, y: truth(x) + gauss()*0.14 }); }
+    fit();
+  }
+  function fitSilent(){
+    const n = deg + 1, lam = 1e-7;
+    const A = Array.from({length:n},()=>new Array(n).fill(0)), rhs = new Array(n).fill(0);
+    for (const p of train){
+      const ph = []; for (let k=0;k<n;k++) ph.push(Math.pow(p.x,k));
+      for (let i=0;i<n;i++){ for (let j=0;j<n;j++) A[i][j] += ph[i]*ph[j]; rhs[i] += ph[i]*p.y; }
+    }
+    for (let i=0;i<n;i++) A[i][i] += lam;
+    coef = solve(A, rhs, n);
+  }
+  function fit(){
+    fitSilent();
+    const M = 260; curve = [];
+    for (let i=0;i<=M;i++){ const x = -1 + 2*i/M; curve.push({ x, y: evalp(x) }); }
+    report(); draw(); drawErr();
+  }
+  function evalp(x){ let s = 0; for (let k=coef.length-1;k>=0;k--) s = s*x + coef[k]; return s; }
+  function solve(A, b, n){
+    const M = A.map((r,i)=>[...r, b[i]]);
+    for (let c=0;c<n;c++){
+      let piv = c;
+      for (let r=c+1;r<n;r++) if (Math.abs(M[r][c]) > Math.abs(M[piv][c])) piv = r;
+      [M[c],M[piv]] = [M[piv],M[c]];
+      if (Math.abs(M[c][c]) < 1e-14) continue;
+      for (let r=0;r<n;r++){
+        if (r===c) continue;
+        const f = M[r][c]/M[c][c];
+        for (let k=c;k<=n;k++) M[r][k] -= f*M[c][k];
+      }
+    }
+    return M.map((r,i)=> Math.abs(r[i]) < 1e-14 ? 0 : r[n]/r[i]);
+  }
+  const mse = set => set.reduce((s,p)=>{ const d = evalp(p.x)-p.y; return s + d*d; },0) / set.length;
+
+  function report(){
+    const tr = mse(train), te = mse(test);
+    document.getElementById('r3deg').textContent = deg;
+    document.getElementById('r3tr').textContent = tr.toFixed(4);
+    document.getElementById('r3te').textContent = te.toFixed(4);
+    const v = document.getElementById('r3verdict');
+    if (deg <= 2){ v.textContent = t('v.simple'); v.style.color = css('--accent'); }
+    else if (te < 0.045){ v.textContent = t('v.good'); v.style.color = css('--good'); }
+    else { v.textContent = t('v.memo'); v.style.color = css('--red'); }
+  }
+  function draw(){
+    const ctx = S.ctx, W = S.W(), H = S.H();
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(PAD,H/2); ctx.lineTo(W-PAD,H/2); ctx.stroke();
+    ctx.strokeStyle = css('--ink2'); ctx.globalAlpha = .45; ctx.lineWidth = 2; ctx.setLineDash([5,5]);
+    ctx.beginPath();
+    for (let i=0;i<=120;i++){ const x = -1 + 2*i/120, a = toPx({x, y: truth(x)}); i?ctx.lineTo(a.x,a.y):ctx.moveTo(a.x,a.y); }
+    ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    ctx.save(); ctx.beginPath(); ctx.rect(0,0,W,H); ctx.clip();
+    ctx.strokeStyle = css('--accent'); ctx.lineWidth = 2.5; ctx.beginPath();
+    let started = false;
+    for (const p of curve){
+      const a = toPx(p);
+      if (a.y < -200 || a.y > H+200){ started = false; continue; }
+      started ? ctx.lineTo(a.x,a.y) : ctx.moveTo(a.x,a.y); started = true;
+    }
+    ctx.stroke(); ctx.restore();
+    for (const p of test){
+      const a = toPx(p);
+      ctx.strokeStyle = css('--ink2'); ctx.globalAlpha = .55; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(a.x,a.y,3.5,0,7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    for (const p of train){
+      const a = toPx(p);
+      ctx.fillStyle = css('--ink'); ctx.beginPath(); ctx.arc(a.x,a.y,5,0,7); ctx.fill();
+      ctx.strokeStyle = css('--panel'); ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+  function drawErr(){
+    const ctx = E.ctx, W = E.W(), H = E.H();
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle = css('--line'); ctx.strokeRect(.5,.5,W-1,H-1);
+    const keepCoef = coef, keepDeg = deg;
+    const trs = [], tes = [];
+    for (let d=1; d<=12; d++){ deg = d; fitSilent(); trs.push(mse(train)); tes.push(mse(test)); }
+    coef = keepCoef; deg = keepDeg;
+    const cap = 0.14;
+    const plot = (arr, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+      arr.forEach((v,i) => {
+        const x = 8 + i/(arr.length-1)*(W-16);
+        const y = H-8 - Math.min(v,cap)/cap*(H-16);
+        i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+      });
+      ctx.stroke();
+    };
+    plot(trs, css('--good')); plot(tes, css('--red'));
+    const mx = 8 + (keepDeg-1)/11*(W-16);
+    ctx.strokeStyle = css('--accent'); ctx.lineWidth = 1.5; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(mx,4); ctx.lineTo(mx,H-4); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  document.getElementById('s3').addEventListener('input', e => { deg = +e.target.value; fit(); });
+  document.getElementById('b3new').onclick = gen;
+  window.addEventListener('langchange', report);
+  gen();
+})();
+
+applyLang();
+</script>
+</body>
+</html>
